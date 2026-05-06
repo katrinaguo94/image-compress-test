@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="在浏览器中批量压缩 PNG、JPG 等图片，预览对比并下载。" />
+    <title>轻图 · 图片压缩</title>
+    <link rel="stylesheet" href="styles.css" />
+    <!-- 打包 ZIP 需联网加载（本地 file:// 打开时若 CDN 被拦截则仅用单张下载） -->
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+  </head>
+  <body>
+    <!-- 页面主容器：居中布局，限制最大阅读宽度 -->
+    <div class="page">
+      <header class="hero" aria-labelledby="app-title">
+        <p class="hero__eyebrow">本地处理，图片不上传服务器</p>
+        <h1 id="app-title" class="hero__title">轻图</h1>
+        <p class="hero__subtitle">支持单张或批量压缩 PNG、JPG 等图片，即时预览体积与画质</p>
+      </header>
+
+      <!-- 上传与参数控制区 -->
+      <section class="panel panel--controls" aria-label="上传与压缩设置">
+        <div
+          class="dropzone"
+          id="dropzone"
+          role="button"
+          tabindex="0"
+          aria-label="点击或拖放图片到此处上传，每次最多十张"
+        >
+          <input
+            type="file"
+            id="file-input"
+            class="dropzone__input"
+            accept="image/png,image/jpeg,image/jpg,image/webp,image/gif"
+            multiple
+            aria-hidden="true"
+          />
+          <div class="dropzone__icon" aria-hidden="true">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M12 28h16M20 8v12m0 0l-4-4m4 4l4-4"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <p class="dropzone__text"><strong>选择图片</strong> 或拖放到此处</p>
+          <p class="dropzone__hint">支持 PNG、JPG、WebP、GIF · 单次最多 <strong>10</strong> 张</p>
+        </div>
+
+        <div class="controls" id="controls" hidden>
+          <p class="batch-count" id="batch-count" aria-live="polite"></p>
+          <div class="control">
+            <div class="control__head">
+              <label for="scale-range" class="control__label">尺寸比例</label>
+              <span class="control__value" id="scale-value">100%</span>
+            </div>
+            <input type="range" id="scale-range" class="control__range" min="10" max="100" value="100" step="1" />
+            <p class="control__desc">缩小尺寸可明显降低文件体积，尤其适用于 PNG。批量时对所有图片使用相同设置。</p>
+          </div>
+          <div class="control">
+            <div class="control__head">
+              <label for="quality-range" class="control__label">输出质量</label>
+              <span class="control__value" id="quality-value">85%</span>
+            </div>
+            <input type="range" id="quality-range" class="control__range" min="30" max="100" value="85" step="1" />
+            <p class="control__desc">对 JPEG / WebP 生效；选择「保持原格式」且为 PNG 时以质量配合尺寸使用 Web 内部编码。</p>
+          </div>
+          <div class="control control--row">
+            <label for="format-select" class="control__label control__label--static">输出格式</label>
+            <select id="format-select" class="control__select">
+              <option value="auto">保持原格式</option>
+              <option value="image/jpeg">JPEG（体积小）</option>
+              <option value="image/webp">WebP（推荐）</option>
+              <option value="image/png">PNG（无损）</option>
+            </select>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn--ghost" id="btn-reset">清空</button>
+            <button type="button" class="btn btn--primary" id="btn-download" disabled>
+              <span class="btn__label" id="btn-download-label">下载压缩图</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 总体积统计 + 每张预览列表 -->
+      <section class="panel panel--preview" id="preview-section" hidden aria-label="预览与文件大小">
+        <div class="stats" id="stats" aria-live="polite"></div>
+        <div id="batch-list" class="batch-list"></div>
+      </section>
+
+      <footer class="footer">
+        <p>所有处理均在您的浏览器中完成，我们不会保存您的图片。</p>
+        <p class="footer__note">GIF 动画在压缩时仅保留第一帧，导出为静态图（PNG）。批量打包下载依赖页面中的 JSZip 脚本，请保持网络可用。</p>
+      </footer>
+    </div>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
